@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Фрида — голосовой помощник для Windows. Управляй компьютером голосом, диктуй текст, включай музыку и узнавай погоду.">
+  <meta name="theme-color" content="#070a12">
+  <title>Фрида — голосовой помощник для Windows</title>
+  <link rel="icon" href="./frida.ico">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <header class="topbar">
+    <nav class="shell nav" aria-label="Главная навигация">
+      <a class="brand" href="#main"><span class="brand-dot" aria-hidden="true"></span>фрида</a>
+      <div class="nav-links"><a href="#how">Как работает</a><a href="#features">Возможности</a><a href="#setup">Настройка</a></div>
+      <a class="button button-nav" href="#demo" data-play-demo>Демо</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="label hero-label">Голосовой помощник для Windows</p>
+        <h1 id="headline">Скажи. <span>Фрида сделает.</span></h1>
+        <p class="hero-lead">Открывай приложения, диктуй текст и управляй музыкой голосом. Фриду можно вызвать, даже когда её окно свёрнуто.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#demo" data-play-demo><span class="play-icon" aria-hidden="true"></span>Смотреть демо</a>
+          <a class="button button-quiet" href="#features">Все возможности</a>
+        </div>
+      </div>
+
+      <figure class="demo reveal" id="demo" data-demo data-phase="ready" aria-labelledby="demo-title">
+        <div class="stage">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="stage-ring" aria-hidden="true"></div>
+          <figcaption class="stage-caption" id="demo-title"><span class="small-dot" aria-hidden="true"></span>Демо интерфейса<span class="mute-label">Без звука</span></figcaption>
+          <div class="stage-prompt" aria-hidden="true"><span>Твоя фраза</span><p data-phrase>«Какая погода завтра в Москве?»</p></div>
+          <div class="app-window" aria-hidden="true">
+            <div class="app-titlebar">
+              <div class="window-dots"><i></i><i></i><i></i></div>
+              <span>frida</span>
+              <span class="app-status"><i></i><span data-status>Готова</span></span>
+            </div>
+            <div class="app-body">
+              <p class="app-hello">Привет, я Фрида.</p>
+              <div class="orb-holder"><div class="orb"><i></i><b></b></div></div>
+              <p class="app-caption" data-caption>Всегда рядом</p>
+              <div class="app-readout">
+                <div class="app-transcript"><span>Я СЛЫШУ</span><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <p data-readout>Нажми «Смотреть демо», чтобы увидеть ответ.</p>
+              </div>
+              <div class="app-controls"><span>Начать</span><span>Пауза</span></div>
+              <div class="app-command">Сказать команду</div>
+              <div class="app-nav"><span>Главная</span><span>Команды</span><span>Настройки</span></div>
+            </div>
+          </div>
+          <div class="stage-response" aria-hidden="true"><span data-response-label>Погода</span><p data-side-reply>Фрида показывает ответ на главном экране.</p></div>
+        </div>
+        <div class="demo-controls">
+          <div class="demo-choices" role="group" aria-label="Примеры голосовых команд">
+            <button type="button" data-demo-command="weather" aria-pressed="true">Погода</button>
+            <button type="button" data-demo-command="launch" aria-pressed="false">Своя команда</button>
+            <button type="button" data-demo-command="dictation" aria-pressed="false">Диктовка</button>
+            <button type="button" data-demo-command="music" aria-pressed="false">Музыка</button>
+          </div>
+          <button type="button" class="button button-quiet button-replay" data-replay>Повторить</button>
+          <p class="sr-only" aria-live="polite" data-announcement></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="shell section guide" id="how" aria-labelledby="how-title">
+      <div class="section-head reveal">
+        <p class="label">Как работает</p>
+        <h2 id="how-title">От фразы до действия.</h2>
+        <p>Скажи команду так, как привык говорить. Фрида распознает её и покажет результат прямо в окне.</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <div class="step-art step-hotkeys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Пробел</kbd></div>
+          <h3>Вызови</h3>
+          <p>Удерживай свою горячую клавишу. Можно нажать «Сказать команду» или включить прослушивание и позвать Фриду по имени.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-art step-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <h3>Скажи</h3>
+          <p>Например, «Фрида, открой браузер». После имени можно сделать короткую паузу, затем произнести команду.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-art step-answer" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>Получи результат</h3>
+          <p>Фрида откроет программу, запишет текст или ответит голосом Ксении. Ответ можно прочитать на главном экране.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="features" aria-labelledby="feature-title">
+      <div class="shell">
+        <div class="section-head reveal">
+          <p class="label">Возможности</p>
+          <h2 id="feature-title">Меньше кликов.<br>Больше дел.</h2>
+          <p>Собери свои команды, выбери музыкальный сервис и настрой голос так, как удобно тебе.</p>
+        </div>
+        <div class="features">
+          <article class="feature feature-custom reveal">
+            <div><h3>Свои команды</h3><p>Привяжи фразу к ссылке, папке или ярлыку. Добавь несколько вариантов и запускай нужное одним обращением.</p></div>
+            <div class="feature-visual custom-visual" aria-hidden="true"><span>Открой рабочую папку</span><span>Покажи мои проекты</span></div>
+          </article>
+          <article class="feature feature-music reveal">
+            <div><h3>Музыка на твоих условиях</h3><p>VK Музыка, Яндекс Музыка, Spotify и SoundCloud доступны через сайт или установленный проигрыватель. Фрида ищет только в выбранном сервисе.</p></div>
+            <div class="feature-visual music-visual" aria-hidden="true"><span class="music-icon"><i class="play-icon"></i></span><div><strong>Продолжи музыку</strong><span class="track-line"></span></div></div>
+          </article>
+          <article class="feature feature-whisper reveal">
+            <div><h3>Диктовка в любом поле</h3><p>Назначь отдельную клавишу для диктовки, поставь курсор в нужное поле и говори. Текст вставится, если поле осталось активным.</p></div>
+            <div class="feature-visual dictation-visual" aria-hidden="true"><span>Записать идею для проекта<span class="caret"></span></span></div>
+          </article>
+          <article class="feature feature-daily reveal">
+            <div><h3>Каждый день</h3><p>Узнавай погоду в нужном городе, ставь таймеры и напоминания, проверяй время и меняй громкость голосом.</p></div>
+            <div class="feature-visual daily-visual" aria-hidden="true"><span>Москва завтра</span><span>Облачно</span></div>
+          </article>
+        </div>
+        <p class="feature-note reveal">Автовоспроизведение зависит от проигрывателя. Если запуск недоступен, Фрида оставит открытым поиск нужной песни.</p>
+      </div>
+    </section>
+
+    <section class="shell section modes-section" id="setup" aria-labelledby="modes-title">
+      <div class="section-head reveal">
+        <p class="label">Настройка</p>
+        <h2 id="modes-title">Два режима.<br>Твой выбор.</h2>
+      </div>
+      <div class="modes">
+        <article class="mode reveal">
+          <span class="mode-symbol" aria-hidden="true">⌘</span>
+          <h3>Локальный</h3>
+          <p>Распознавание и голос работают на компьютере. Фрида запускает программы, управляет звуком и выполняет сохранённые команды без API-ключа.</p>
+        </article>
+        <article class="mode reveal">
+          <span class="mode-symbol mode-symbol-ai" aria-hidden="true">✦</span>
+          <h3>С нейросетью</h3>
+          <p>Подключи свой ключ Groq для общих вопросов. При желании включи облачное распознавание команд и диктовки. Вызов по имени работает на ПК.</p>
+        </article>
+      </div>
+      <p class="feature-note reveal">Для прогноза погоды и музыкальных сервисов нужен интернет. Локальные команды доступны в обоих режимах.</p>
+      <div class="faq reveal">
+        <h3>Первые настройки</h3>
+        <details open><summary>Как настроить горячие клавиши?</summary><p>Открой «Настройки», нажми на поле вызова или диктовки, введи сочетание и нажми соответствующую кнопку сохранения.</p></details>
+        <details><summary>Как выбрать наушники для голоса?</summary><p>В настройках выбери «Устройство вывода голоса». Нажми «Слушать», чтобы проверить звук на выбранном выходе.</p></details>
+        <details><summary>Как изменить вид главного экрана?</summary><p>В настройках выбери светлую, тёмную или системную тему. «Обычный» вид скрывает блок распознавания, а «Информативный» показывает слова и уровень микрофона.</p></details>
+        <details><summary>Какая версия Windows нужна?</summary><p>Фрида 2.7 рассчитана на Windows x64. Чтобы запустить приложение из ZIP, распакуй всю папку и открой <code>FridayAssistant.exe</code>. Папки моделей и голоса хранятся рядом.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner"><a class="brand" href="#main"><span class="brand-dot" aria-hidden="true"></span>фрида</a><span>Голосовой помощник для Windows</span><a href="https://github.com/swagIvan/frida">Репозиторий GitHub</a></div>
+  </footer>
+</body>
+</html>
