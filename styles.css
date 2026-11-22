@@ -150,6 +150,8 @@ h1 span { color: #a9c6ff; background: linear-gradient(155deg, #ecf4ff 10%, #aecd
 .demo-choices button:hover { border-color: #759de2; }
 .demo-choices button[aria-pressed="true"] { color: #e6f0ff; border-color: #5e8edf; background: #243f78; }
 .button-replay { padding: 7px 14px; min-height: 38px; font-size: .86rem; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+[data-sound][aria-pressed="true"] { border-color: #638bd3; color: #c7deff; background: #182b51; }
 
 .section { padding-block: clamp(74px, 9.5vw, 137px); }
 .section-head { max-width: 670px; margin-bottom: 37px; }
@@ -207,6 +209,12 @@ code { font-size: .94em; color: #c8dafa; }
 .footer { border-top: 1px solid var(--line); background: #090e1b; }
 .footer-inner { min-height: 88px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-block: 18px; color: #a6b6cf; font-size: .9rem; }
 .footer-inner > a:last-child { color: #accaff; }
+.download-section { padding-top: 0; }
+.download-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 27px; padding: clamp(25px, 5vw, 56px); border: 1px solid #4d6fa6; border-radius: 28px; background: radial-gradient(ellipse at 100% 90%, #243d7c, transparent 65%), #111b2f; }
+.download-panel h2 { font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.04; letter-spacing: -.065em; margin-block: 8px 13px; }
+.download-panel p:last-child { max-width: 490px; color: var(--muted); }
+.download-actions { display: grid; justify-items: center; gap: 11px; }
+.release-link { color: #a9c6ff; font-size: .9rem; text-decoration: underline; text-underline-offset: .19em; }
 .reveal.is-pending { opacity: 0; transform: translateY(23px); }
 .reveal { transition: opacity .65s cubic-bezier(.2, .65, .3, 1), transform .72s cubic-bezier(.2, .65, .3, 1); }
 .reveal:focus-within { opacity: 1; transform: none; }
@@ -244,6 +252,8 @@ code { font-size: .94em; color: #c8dafa; }
   .demo-choices { gap: 6px; }
   .demo-choices button { padding-inline: 10px; }
   .features, .modes { grid-template-columns: 1fr; }
+  .download-panel { grid-template-columns: 1fr; }
+  .download-actions { justify-items: start; }
   .feature { min-height: 205px; }
   .footer-inner { justify-content: start; }
 }

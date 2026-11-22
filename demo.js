@@ -1,9 +1,10 @@
 const demo = document.querySelector("[data-demo]");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const audioTiming = {"weather": [2.645, 3.265, 6.832], "launch": [1.907, 2.527, 4.407], "dictation": [2.22, 2.84, 3.72], "music": [1.52, 2.14, 3.083]};
 const scenarios = {
   weather: {
     label: "Пример прогноза",
-    phrase: "Какая погода завтра в Москве?",
+    phrase: "Фрида, какая погода завтра в Москве?",
     reply: "Москва. Завтра облачно, плюс пять градусов.",
   },
   launch: {
@@ -32,8 +33,13 @@ if (demo) {
   const reply = demo.querySelector("[data-side-reply]");
   const responseLabel = demo.querySelector("[data-response-label]");
   const announcement = demo.querySelector("[data-announcement]");
+  const audio = demo.querySelector("[data-demo-audio]");
+  const audioStatus = demo.querySelector("[data-audio-status]");
+  const soundButton = demo.querySelector("[data-sound]");
   let selected = "weather";
-  let timers = [];
+  let soundEnabled = true;
+  let animation = 0;
+  let runId = 0;
   let hasPlayed = false;
 
   function show(phase, title, subtitle, content) {
@@ -43,13 +49,17 @@ if (demo) {
     readout.textContent = content;
   }
 
-  function play(name = selected) {
+  function play(name = selected, byGesture = false) {
     if (!scenarios[name]) return;
+    const id = ++runId;
+    cancelAnimationFrame(animation);
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
     hasPlayed = true;
     selected = name;
-    timers.forEach(clearTimeout);
-    timers = [];
     const scenario = scenarios[name];
+    const [listeningUntil, replyAt, duration] = audioTiming[name] ?? [1.15, 1.91, 4.1];
     phrase.textContent = "«" + scenario.phrase + "»";
     responseLabel.textContent = scenario.label;
     controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.demoCommand === name)));
@@ -57,35 +67,86 @@ if (demo) {
     reply.textContent = "Фрида готовит ответ.";
 
     function finish() {
+      if (id !== runId) return;
+      cancelAnimationFrame(animation);
       reply.textContent = scenario.reply;
       show("ready", "Готова", "Всегда рядом", scenario.reply);
       announcement.textContent = "Пример команды. " + scenario.phrase + " Ответ. " + scenario.reply;
     }
 
-    if (reducedMotion.matches) {
-      finish();
-      return;
+    function animate(readTime) {
+      let lastPhase = "listening";
+      function frame() {
+        if (id !== runId) return;
+        const seconds = readTime();
+        if (seconds >= duration) {
+          finish();
+          return;
+        }
+        const phase = seconds < listeningUntil ? "listening" : seconds < replyAt ? "thinking" : "answering";
+        if (phase !== lastPhase) {
+          lastPhase = phase;
+          if (phase === "thinking") show(phase, "Распознаю", "Распознаю фразу", scenario.phrase);
+          if (phase === "answering") {
+            reply.textContent = scenario.reply;
+            const label = name === "dictation" ? "Ввожу текст" : "Отвечаю";
+            show(phase, label, label, scenario.reply);
+          }
+        }
+        animation = requestAnimationFrame(frame);
+      }
+      animation = requestAnimationFrame(frame);
     }
 
     show("listening", "Слушаю", "Я тебя слушаю", scenario.phrase);
-    timers.push(setTimeout(() => show("thinking", "Распознаю", "Распознаю фразу", scenario.phrase), 1150));
-    timers.push(setTimeout(() => {
-      reply.textContent = scenario.reply;
-      show("answering", "Отвечаю", "Отвечаю", scenario.reply);
-    }, 1910));
-    timers.push(setTimeout(finish, 4100));
+    const silently = () => {
+      if (reducedMotion.matches) finish();
+      else {
+        const start = performance.now();
+        animate(() => (performance.now() - start) / 1000);
+      }
+    };
+    audioStatus.textContent = soundEnabled ? "Звук по нажатию" : "Без звука";
+    if (!soundEnabled || !byGesture) {
+      silently();
+      return;
+    }
+
+    let failed = false;
+    const fallback = () => {
+      if (id !== runId || failed) return;
+      failed = true;
+      cancelAnimationFrame(animation);
+      audioStatus.textContent = "Звук недоступен";
+      silently();
+    };
+    audio.onended = () => {
+      if (id === runId) audioStatus.textContent = soundEnabled ? "Звук по нажатию" : "Без звука";
+      finish();
+    };
+    audio.onerror = fallback;
+    audio.muted = false;
+    audio.src = "./frida-demo-" + name + ".wav";
+    audio.play().then(() => {
+      if (id !== runId || failed) return;
+      audioStatus.textContent = soundEnabled ? "Со звуком" : "Без звука";
+      animate(() => audio.currentTime);
+    }).catch(fallback);
   }
 
   for (const control of controls) {
-    control.addEventListener("click", () => play(control.dataset.demoCommand));
+    control.addEventListener("click", () => play(control.dataset.demoCommand, true));
   }
-  demo.querySelector("[data-replay]").addEventListener("click", () => play());
-  for (const link of document.querySelectorAll("[data-play-demo]")) {
-    link.addEventListener("click", () => play());
-  }
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches && hasPlayed) play();
+  demo.querySelector("[data-replay]").addEventListener("click", () => play(selected, true));
+  soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundButton.setAttribute("aria-pressed", String(soundEnabled));
+    audio.muted = !soundEnabled;
+    audioStatus.textContent = soundEnabled ? (audio.paused ? "Звук по нажатию" : "Со звуком") : "Без звука";
   });
+  for (const link of document.querySelectorAll("[data-play-demo]")) {
+    link.addEventListener("click", () => play(selected, true));
+  }
 
   if ("IntersectionObserver" in window && !reducedMotion.matches) {
     const demoObserver = new IntersectionObserver(entries => {
