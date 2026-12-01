@@ -1,0 +1,382 @@
+<Window x:Class="FridayAssistant.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FridayAssistant"
+        Title="Фрида" Width="460" Height="840" MinWidth="410" MinHeight="690"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen" FontFamily="SF Pro Display, SF Pro Text, Segoe UI Variable, Segoe UI"
+        FontSize="13" Foreground="{DynamicResource ThemeText}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        Icon="Assets/Frida.ico" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Window.Resources>
+        <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#22212E"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F0EEF8"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#292735"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#E7E3F2"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#51416F"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+        <Style TargetType="ToolTip"><Setter Property="Background" Value="{DynamicResource ThemePanel}"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/><Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}"/><Setter Property="Padding" Value="10,6"/></Style>
+        <Style TargetType="ContextMenu"><Setter Property="Background" Value="{DynamicResource ThemePanel}"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/><Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}"/></Style>
+        <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="{DynamicResource ThemeTextSoft}"/><Setter Property="Padding" Value="3"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Entry" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Entry" Property="Background" Value="{DynamicResource ThemeSelected}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/><Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+                <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                    <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource ThemeScroll}" CornerRadius="3" Margin="1,2"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                </Track>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <SolidColorBrush x:Key="Muted" Color="#AAA9BB"/>
+        <SolidColorBrush x:Key="Accent" Color="#7561DA"/>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/><Setter Property="Margin" Value="2,18,0,7"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ThemeCard}"/><Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}"/><Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ThemeButton}"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/>
+            <Setter Property="Padding" Value="14,11"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}"
+                        BorderThickness="2" BorderBrush="Transparent" RenderTransformOrigin=".5,.5">
+                    <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".78"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".97" ScaleY=".97"/></Setter.Value></Setter></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource ThemeFocus}"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".4"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="Traffic" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Ellipse Fill="{TemplateBinding Background}"/></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource ThemeInput}"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/><Setter Property="Padding" Value="12,10"/>
+            <Setter Property="MinHeight" Value="42"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+                <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12">
+                    <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                </Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource ThemeFocus}"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Padding" Value="12,10"/><Setter Property="Background" Value="{DynamicResource ThemeInput}"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/><Setter Property="CaretBrush" Value="{DynamicResource ThemeFocus}"/><Setter Property="BorderBrush" Value="{DynamicResource ThemeBorder}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="PasswordBox"><Border x:Name="PasswordSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12"><ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PasswordSurface" Property="BorderBrush" Value="{DynamicResource ThemeFocus}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+                <DockPanel><Border x:Name="Track" DockPanel.Dock="Right" Width="42" Height="25" CornerRadius="13" Background="{DynamicResource ThemeButton}" Margin="12,0,0,0">
+                    <Ellipse x:Name="Thumb" Width="21" Height="21" Fill="White" HorizontalAlignment="Left" Margin="2"/>
+                </Border><ContentPresenter VerticalAlignment="Center"/></DockPanel>
+                <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#33C981"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".65"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="10,8"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="Choice" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Choice" Property="Background" Value="{DynamicResource ThemeSelected}"/></Trigger><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Choice" Property="Background" Value="{DynamicResource ThemeHover}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="42"/><Setter Property="Foreground" Value="{DynamicResource ThemeText}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+                <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="{DynamicResource ThemeInput}" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1" CornerRadius="12"><Path Data="M 0 0 L 4 4 L 8 0" Stroke="{DynamicResource Muted}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/></Border></ControlTemplate></ToggleButton.Template>
+                </ToggleButton>
+                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="12,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}">
+                    <Border Background="{DynamicResource ThemePanel}" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1" CornerRadius="12" Padding="4" Margin="0,4,0,0" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="260"><ScrollViewer><ItemsPresenter/></ScrollViewer></Border>
+                </Popup>
+            </Grid></ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+                <Border x:Name="Pill" CornerRadius="17" Padding="8,9" Background="Transparent"><ContentPresenter HorizontalAlignment="Center"/></Border>
+                <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource ThemeActiveText}"/><Setter TargetName="Pill" Property="Background" Value="{DynamicResource ThemeSelected}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="Background" Value="{DynamicResource ThemeHover}"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Border Margin="12" CornerRadius="33" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1" Background="{DynamicResource ThemeWindow}">
+        <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="5" Opacity=".5"/></Border.Effect>
+        <Grid x:Name="AppSurface" ClipToBounds="True">
+            <Grid.RowDefinitions><RowDefinition Height="49"/><RowDefinition Height="*"/><RowDefinition Height="77"/></Grid.RowDefinitions>
+            <Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Background="Transparent" Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Traffic}" Background="#FF6059" Click="Close_Click" ToolTip="Закрыть" AutomationProperties.Name="Закрыть"/>
+                    <Button Style="{StaticResource Traffic}" Background="#FFBD2E" Margin="8,0" Click="Tray_Click" ToolTip="Свернуть в трей" AutomationProperties.Name="Свернуть в трей"/>
+                    <Button Style="{StaticResource Traffic}" Background="#28C840" Click="Resize_Click" ToolTip="Изменить размер" AutomationProperties.Name="Изменить размер"/>
+                </StackPanel>
+                <TextBlock Text="frida" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="6" Height="6" Fill="{DynamicResource Muted}" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="StatusDescription" Text="Готова" FontSize="10" Foreground="{DynamicResource Muted}" MaxWidth="120" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" Margin="23,0">
+                <ScrollViewer x:Name="HomePage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,5,0,8">
+                        <TextBlock Text="Твой день. Твой голос." FontSize="12" Foreground="{DynamicResource Muted}"/>
+                        <TextBlock Text="Привет, я Фрида." FontSize="31" FontWeight="SemiBold" Margin="-1,5,0,0"/>
+                        <TextBlock Text="Маленькая помощь. Большие возможности." FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,8,0,0"/>
+                        <local:VoiceOrbControl x:Name="VoiceOrb" Height="202" Margin="0,10,0,0"/>
+                        <TextBlock x:Name="OrbCaption" Text="Всегда рядом" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="ListeningHint" Text="Нажми «Начать» и скажи «Фрида…»" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,7,0,20" FontSize="12"/>
+                        <Border x:Name="HomeReadout">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Visibility, ElementName=ReadoutHeader}" Value="Collapsed"/>
+                                                <Condition Binding="{Binding Text, ElementName=ReplyText}" Value=""/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <DockPanel x:Name="ReadoutHeader"><TextBlock Text="Я СЛЫШУ" Foreground="{DynamicResource Muted}" FontSize="9" FontWeight="SemiBold"/>
+                                    <ProgressBar x:Name="InputLevel" Width="61" Height="4" Maximum="1" Value="0" Foreground="{DynamicResource ThemeMeter}" Background="{DynamicResource ThemeBorder}" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="Уровень микрофона"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TranscriptText" Text="Здесь появятся твои слова" FontSize="15" Foreground="{DynamicResource ThemeText}" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                                <TextBlock x:Name="ReplyText" Text="" FontSize="12" Foreground="{DynamicResource ThemeTextSoft}" TextWrapping="Wrap" Margin="0,6,0,0" MaxHeight="62" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+                        <UniformGrid Columns="2" Margin="0,16,0,0">
+                            <Button x:Name="StartButton" Style="{StaticResource Primary}" Click="StartButton_Click" Margin="0,0,5,0" AutomationProperties.Name="Начать слушать"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE720;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="Начать"/></StackPanel></Button>
+                            <Button x:Name="StopButton" Click="StopButton_Click" Margin="5,0,0,0" IsEnabled="False" AutomationProperties.Name="Остановить прослушивание"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE71A;" FontSize="15" Margin="0,0,8,0"/><TextBlock Text="Пауза"/></StackPanel></Button>
+                        </UniformGrid>
+                        <Button x:Name="CommandVoiceButton" Content="Сказать команду" Click="SpeakCommand_Click" Margin="0,10,0,0" />
+                        <TextBlock x:Name="HotkeyHint" Text="Удерживай Ctrl + Alt + Пробел, чтобы говорить" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,10"/>
+                        <UniformGrid Columns="2"><Button Content="Который час?" FontSize="11" Padding="8,8" Margin="0,0,4,0" Tag="который час" Click="Example_Click"/><Button Content="Громкость на 30" FontSize="11" Padding="8,8" Margin="4,0,0,0" Tag="поставь громкость на тридцать" Click="Example_Click"/></UniformGrid>
+                        <TextBlock Text="Вызов по имени работает на компьютере" Foreground="{DynamicResource Muted}" FontSize="10" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="CommandsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,8,0,16">
+                        <TextBlock Text="Скажи — и готово." FontSize="28" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="CommandsHint" Text="Включи прослушивание и назови слово активации." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,10,0,22"/>
+                        <Border Style="{StaticResource Card}"><StackPanel>
+                            <TextBlock Text="Приложения" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <Button Content="Открой Discord" Tag="открой дискорд" Click="Example_Click" HorizontalAlignment="Stretch" Margin="0,4"/>
+                            <Button Content="Запусти Telegram" Tag="запусти телеграм" Click="Example_Click" Margin="0,4"/>
+                            <Button Content="Открой YouTube" Tag="открой ютуб" Click="Example_Click" Margin="0,4"/>
+                            <TextBlock Text="Также: Steam, VPN, браузер, загрузки, блокнот, калькулятор и проводник." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,9,0,0"/>
+                        </StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0"><StackPanel>
+                            <TextBlock Text="Звук и музыка" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBlock Text="«Сделай потише» · «Громкость на 35»&#x0a;«Следующий трек» · «Поставь на паузу»" TextWrapping="Wrap" LineHeight="24" Foreground="{DynamicResource ThemeTextSoft}"/>
+                        </StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0"><StackPanel>
+                            <TextBlock Text="На каждый день" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBlock Text="«Сколько времени» · «Какая сегодня дата»&#x0a;«Какая погода» · «Что ты умеешь»" TextWrapping="Wrap" LineHeight="24" Foreground="{DynamicResource ThemeTextSoft}"/>
+                        </StackPanel></Border>
+                        <TextBlock Text="Или напиши команду" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="CommandBox" AutomationProperties.Name="Текст команды" KeyDown="CommandBox_KeyDown"/>
+                        <Button Content="Выполнить" Style="{StaticResource Primary}" Click="SendCommand_Click" Margin="0,10,0,0"/>
+                        <Button Content="Диктовать по горячей клавише" Click="Dictation_Click" Margin="0,10,0,0"/>
+                        <Expander x:Name="RemindersPanel" Header="Таймеры и напоминания" Foreground="{DynamicResource ThemeText}" Margin="0,18,0,0">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="Скажи «Таймер на пять минут» или «Через двадцать минут напомни проверить духовку»." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,7"/>
+                                <ListBox x:Name="RemindersList" MaxHeight="140" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource ThemeText}" AutomationProperties.Name="Напоминания"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,8,0,16">
+                        <TextBlock Text="Всё по-твоему." FontSize="28" FontWeight="SemiBold"/>
+                        <TextBlock Text="Режим работы" Style="{StaticResource Label}"/>
+                        <ComboBox x:Name="ResponseModeCombo" SelectedIndex="0" AutomationProperties.Name="Режим работы" SelectionChanged="ResponseMode_SelectionChanged">
+                            <ComboBoxItem Content="Локальный"/>
+                            <ComboBoxItem Content="С нейросетью · Groq"/>
+                        </ComboBox>
+                        <TextBlock Text="Локальный режим выполняет команды на ПК. В режиме с Groq Фрида также отвечает на общие вопросы." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,7,0,0"/>
+                        <TextBlock Text="Режим нагрузки" Style="{StaticResource Label}"/>
+                        <ComboBox x:Name="ListeningModeCombo" SelectedIndex="0" AutomationProperties.Name="Режим нагрузки" SelectionChanged="ListeningMode_SelectionChanged">
+                            <ComboBoxItem Content="Обычный"/>
+                            <ComboBoxItem Content="Экономный · по клавише"/>
+                            <ComboBoxItem Content="Экономный · по имени"/>
+                        </ComboBox>
+                        <TextBlock x:Name="ListeningModeHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,7,0,0"/>
+                        <TextBlock x:Name="ListeningModeFeedback" Foreground="{DynamicResource ThemeTextSoft}" TextWrapping="Wrap" Margin="2,3,0,0"/>
+                        <CheckBox x:Name="ListenOnStartupCheck" Content="Слушать слово активации после запуска" Margin="2,12,0,0" Click="ListenOnStartup_Click"/>
+                        <CheckBox x:Name="SemanticCommandsCheck" Content="Понимать команды по смыслу" IsChecked="True" Margin="2,12,0,0"
+                                  ToolTip="Локальная модель распознаёт разные формулировки команд музыки и громкости. Обычные команды работают при любом положении переключателя."/>
+                        <TextBlock x:Name="ModeSettingsFeedback" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,5,0,0"/>
+                        <TextBlock Text="Клавиша для вызова" Style="{StaticResource Label}"/>
+                        <DockPanel LastChildFill="True">
+                            <Button Content="Отключить" Click="ClearHotkey_Click" DockPanel.Dock="Right" Padding="9,5" Margin="6,0,0,0" AutomationProperties.Name="Отключить горячую клавишу"/>
+                            <TextBox x:Name="HotkeyBox" IsReadOnly="True" Text="Ctrl + Alt + Пробел" PreviewKeyDown="HotkeyBox_PreviewKeyDown" AutomationProperties.Name="Горячая клавиша"/>
+                        </DockPanel>
+                        <Button x:Name="SaveHotkeyButton" Content="Сохранить клавишу вызова" Click="SaveHotkey_Click" Margin="0,6,0,0" Padding="8,5"/>
+                        <TextBlock x:Name="HotkeyFeedback" Foreground="{DynamicResource ThemeTextSoft}" TextWrapping="Wrap" FontSize="11" Margin="2,4,0,0"/>
+                        <TextBlock Text="Клавиша для диктовки" Style="{StaticResource Label}"/>
+                        <DockPanel LastChildFill="True">
+                            <Button Content="Отключить" Click="ClearDictationHotkey_Click" DockPanel.Dock="Right" Padding="9,5" Margin="6,0,0,0" AutomationProperties.Name="Отключить клавишу диктовки"/>
+                            <TextBox x:Name="DictationHotkeyBox" IsReadOnly="True" Text="Ctrl + Alt + D" PreviewKeyDown="HotkeyBox_PreviewKeyDown" AutomationProperties.Name="Горячая клавиша диктовки"/>
+                        </DockPanel>
+                        <Button x:Name="SaveDictationHotkeyButton" Content="Сохранить клавишу диктовки" Click="SaveDictationHotkey_Click" Margin="0,6,0,0" Padding="8,5"/>
+                        <TextBlock x:Name="DictationHotkeyFeedback" Foreground="{DynamicResource ThemeTextSoft}" TextWrapping="Wrap" FontSize="11" Margin="2,4,0,0"/>
+                        <TextBlock Text="Щёлкни по полю, нажми клавишу или сочетание, затем сохрани. Удерживай клавишу до конца фразы." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="2,9,0,2"/>
+                        <TextBlock Text="Тема" Style="{StaticResource Label}"/>
+                        <UniformGrid Columns="3">
+                            <RadioButton x:Name="LightThemeButton" GroupName="ThemeMode" Style="{StaticResource Nav}" Content="Светлая" Tag="0" Click="ThemeMode_Click"/>
+                            <RadioButton x:Name="DarkThemeButton" GroupName="ThemeMode" Style="{StaticResource Nav}" Content="Тёмная" Tag="1" Click="ThemeMode_Click"/>
+                            <RadioButton x:Name="SystemThemeButton" GroupName="ThemeMode" Style="{StaticResource Nav}" Content="Как в Windows" Tag="2" Click="ThemeMode_Click"/>
+                        </UniformGrid>
+                        <TextBlock Text="Главный экран" Style="{StaticResource Label}"/>
+                        <UniformGrid Columns="2">
+                            <RadioButton x:Name="CompactHomeButton" GroupName="HomeMode" Style="{StaticResource Nav}" Content="Обычный" Tag="1" Click="HomeMode_Click"/>
+                            <RadioButton x:Name="DetailedHomeButton" GroupName="HomeMode" Style="{StaticResource Nav}" Content="Информативный" Tag="0" Click="HomeMode_Click"/>
+                        </UniformGrid>
+                        <Expander Header="Настройки Groq" Margin="0,14,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="GroqSpeechCheck" Content="Распознавать команды и диктовку через Groq" Margin="2,10,0,0"/>
+                                <TextBlock Text="В режиме с нейросетью общие вопросы отправляются в Groq текстом. Если включить распознавание Groq, сервис получит звук фразы, записанной кнопкой или горячей клавишей. Вызов по имени распознаётся на ПК." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,8,0,0"/>
+                                <TextBlock Text="API-ключ Groq" Style="{StaticResource Label}"/>
+                                <PasswordBox x:Name="GroqSpeechKeyBox" AutomationProperties.Name="API-ключ Groq"/>
+                                <Button Content="Сохранить настройки Groq" Margin="0,8,0,0" Click="SaveGroqSpeech_Click"/>
+                                <TextBlock x:Name="GroqSpeechFeedback" Text="Фрида распознаёт речь локально." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,7,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                        <TextBlock Text="Микрофон" Style="{StaticResource Label}"/>
+                        <ComboBox x:Name="MicrophoneCombo" AutomationProperties.Name="Микрофон" SelectionChanged="MicrophoneCombo_SelectionChanged"/>
+                        <Button Content="Обновить список" HorizontalAlignment="Left" Padding="10,6" FontSize="11" Margin="0,7,0,0" Click="RefreshMicrophones_Click"/>
+                        <TextBlock Text="Слово активации" Style="{StaticResource Label}"/>
+                        <TextBox x:Name="WakeWordBox" Text="Фрида" AutomationProperties.Name="Слово активации" TextChanged="WakeWordBox_TextChanged"/>
+                        <TextBlock Text="Голос" Style="{StaticResource Label}"/>
+                        <Border Style="{StaticResource Card}" Padding="14"><DockPanel><Button Content="Слушать" DockPanel.Dock="Right" FontSize="11" Padding="10,6" Click="PreviewVoice_Click"/><TextBlock x:Name="VoiceDescription" Text="Ксения · нейроголос, офлайн" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap"/></DockPanel></Border>
+                        <TextBlock Text="Устройство вывода голоса" Style="{StaticResource Label}"/>
+                        <ComboBox x:Name="VoiceOutputCombo" AutomationProperties.Name="Устройство вывода голоса"
+                                  DisplayMemberPath="Name" SelectionChanged="VoiceOutput_SelectionChanged"/>
+                        <Button Content="Обновить устройства вывода" HorizontalAlignment="Left" Padding="10,6" FontSize="11"
+                                Margin="0,7,0,0" Click="RefreshVoiceOutputs_Click"/>
+                        <TextBlock x:Name="VoiceOutputFeedback" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="2,5,0,0"/>
+                        <Expander Header="Музыкальный проигрыватель" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Источник музыки" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="MusicSourceCombo" SelectedIndex="0" SelectionChanged="MusicSelection_Changed" AutomationProperties.Name="Источник музыки">
+                                    <ComboBoxItem><StackPanel Orientation="Horizontal"><TextBlock Width="25" FontWeight="SemiBold" VerticalAlignment="Center" Text="♪"/><TextBlock Text="Папка с музыкой" VerticalAlignment="Center"/></StackPanel></ComboBoxItem>
+                                    <ComboBoxItem><StackPanel Orientation="Horizontal"><Image Width="22" Height="22" Margin="0,0,8,0" Stretch="Uniform"><Image.Source><BitmapImage UriSource="Assets/Music/vk.png" DecodePixelWidth="88"/></Image.Source></Image><TextBlock Text="VK Музыка" VerticalAlignment="Center"/></StackPanel></ComboBoxItem>
+                                    <ComboBoxItem><StackPanel Orientation="Horizontal"><Image Width="22" Height="22" Margin="0,0,8,0" Stretch="Uniform"><Image.Source><BitmapImage UriSource="Assets/Music/yandex.png" DecodePixelWidth="88"/></Image.Source></Image><TextBlock Text="Яндекс Музыка" VerticalAlignment="Center"/></StackPanel></ComboBoxItem>
+                                    <ComboBoxItem><StackPanel Orientation="Horizontal"><Image Width="22" Height="22" Margin="0,0,8,0" Stretch="Uniform"><Image.Source><BitmapImage UriSource="Assets/Music/spotify.png" DecodePixelWidth="88"/></Image.Source></Image><TextBlock Text="Spotify" VerticalAlignment="Center"/></StackPanel></ComboBoxItem>
+                                    <ComboBoxItem><StackPanel Orientation="Horizontal"><Image Width="22" Height="22" Margin="0,0,8,0" Stretch="Uniform"><Image.Source><BitmapImage UriSource="Assets/Music/soundcloud.png" DecodePixelWidth="88"/></Image.Source></Image><TextBlock Text="SoundCloud" VerticalAlignment="Center"/></StackPanel></ComboBoxItem>
+                                </ComboBox>
+                                <StackPanel x:Name="MusicVersionPanel" Visibility="Collapsed">
+                                    <TextBlock Text="Версия проигрывателя" Style="{StaticResource Label}"/>
+                                    <ComboBox x:Name="MusicVersionCombo" SelectedIndex="0" SelectionChanged="MusicSelection_Changed" AutomationProperties.Name="Версия проигрывателя">
+                                        <ComboBoxItem Content="Веб · сайт в браузере"/><ComboBoxItem Content="EXE · приложение Windows"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel x:Name="MusicAppPanel" Visibility="Collapsed">
+                                    <TextBlock Text="Приложение или ярлык" Style="{StaticResource Label}"/>
+                                    <DockPanel LastChildFill="True">
+                                        <Button Content="Выбрать" DockPanel.Dock="Right" Margin="6,0,0,0" Click="ChooseMusicApp_Click" AutomationProperties.Name="Выбрать приложение музыки"/>
+                                        <TextBox x:Name="MusicAppBox" AutomationProperties.Name="Путь к приложению музыки"/>
+                                    </DockPanel>
+                                </StackPanel>
+                                <StackPanel x:Name="MusicLocalPanel">
+                                    <TextBlock Text="Папка с музыкой" Style="{StaticResource Label}"/>
+                                    <TextBox x:Name="MusicFolderBox" AutomationProperties.Name="Папка с музыкой"/>
+                                </StackPanel>
+                                <TextBlock x:Name="MusicModeHint" Text="Укажи папку или используй стандартную папку «Музыка»." TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <Button Content="Сохранить музыкальный проигрыватель" Margin="0,12,0,0" Click="SaveMusicSettings_Click"/>
+                                <TextBlock x:Name="MusicSettingsFeedback" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                        <CheckBox x:Name="AutoStartCheck" Content="Запускать с Windows" Margin="2,22,2,0" Checked="AutoStartCheck_Changed" Unchecked="AutoStartCheck_Changed"/>
+                        <Button Content="Сохранить настройки" Style="{StaticResource Primary}" Margin="0,22,0,0" Click="SaveSettings_Click"/>
+                        <TextBlock x:Name="SettingsFeedback" Foreground="{DynamicResource ThemeSuccess}" FontSize="11" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                        <Expander Header="Свои команды" Foreground="{DynamicResource Muted}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="RecipeListLabel" Text="Сохранённых команд пока нет." Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="CustomCommandList" DisplayMemberPath="Phrase" Visibility="Collapsed"
+                                          SelectionChanged="CustomCommand_SelectionChanged" AutomationProperties.Name="Сохранённые команды"/>
+                                <Button Content="Новая команда" Click="NewCustomCommand_Click" Margin="0,7,0,0"/>
+
+                                <TextBlock Text="Фраза для запуска" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="CustomPhraseBox" MaxLength="160" AutomationProperties.Name="Фраза для запуска"/>
+                                <TextBlock Text="Например, «Открой рабочее»" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,4,0,0"/>
+
+                                <TextBlock Text="Что открыть" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="CustomTargetBox" AutomationProperties.Name="Ссылка, ярлык, программа или папка"/>
+                                <TextBlock Text="Вставь ссылку на сайт или выбери файл на компьютере." Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <UniformGrid Columns="2" Margin="0,7,0,0">
+                                    <Button Content="Выбрать ярлык или EXE" Click="ChooseCustomFile_Click" Margin="0,0,4,0" Padding="4,6"/>
+                                    <Button Content="Выбрать папку" Click="ChooseCustomFolder_Click" Margin="4,0,0,0" Padding="4,6"/>
+                                </UniformGrid>
+
+                                <TextBlock Text="Другие фразы для этой команды" Style="{StaticResource Label}"/>
+                                <ItemsControl x:Name="CustomAliasRows">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,5">
+                                                <Button Content="×" DockPanel.Dock="Right" Click="RemoveCustomAlias_Click" Padding="12,0" Margin="5,0,0,0" AutomationProperties.Name="Удалить эту фразу"/>
+                                                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" AutomationProperties.Name="Дополнительная фраза"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="＋ Добавить фразу" Click="AddCustomAlias_Click" Padding="8,6"/>
+
+                                <Button Content="Сохранить команду" Style="{StaticResource Primary}" Click="SaveCustomCommand_Click" Margin="0,12,0,0"/>
+                                <Button x:Name="DeleteCustomCommandButton" Content="Удалить команду" Click="DeleteCustomCommand_Click" IsEnabled="False" Margin="0,6,0,0" Padding="8,6"/>
+                                <TextBlock x:Name="RecipeEditorStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="Сценарии, поправки и отклик" Foreground="{DynamicResource ThemeText}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Сценарии из нескольких действий" Style="{StaticResource Label}"/>
+                                <TextBlock Text="Здесь можно задать несколько действий на одну фразу. Пример: игровое = сайт: https://store.steampowered.com | громкость: 35. Типы: сайт, ярлык, папка, программа, громкость." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,6"/>
+                                <TextBox x:Name="RecipeBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="82" AutomationProperties.Name="Свои команды и сценарии"/>
+                                <TextBlock Text="Поправки распознавания" Style="{StaticResource Label}"/>
+                                <TextBlock Text="Одна поправка на строку. Пример: открой ве пе эн = открой впн" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,6"/>
+                                <TextBox x:Name="CorrectionBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" AutomationProperties.Name="Поправки распознавания"/>
+                                <Button Content="Вставить последнюю фразу" Click="CorrectLast_Click" Margin="0,7,0,0"/>
+                                <TextBlock Text="Подтверждение обычных действий" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="FeedbackCombo" SelectedIndex="0" AutomationProperties.Name="Подтверждение обычных действий">
+                                    <ComboBoxItem Content="Голос"/><ComboBoxItem Content="Короткий сигнал"/><ComboBoxItem Content="Только текст"/>
+                                </ComboBox>
+                                <TextBlock Text="Хранить нейроголос в памяти" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="WarmVoiceCombo" SelectedIndex="2" AutomationProperties.Name="Хранить нейроголос в памяти">
+                                    <ComboBoxItem Content="5 секунд"/><ComboBoxItem Content="45 секунд"/><ComboBoxItem Content="2 минуты"/><ComboBoxItem Content="10 минут"/>
+                                </ComboBox>
+                                <Button Content="Применить дополнительные настройки" Click="AdvancedSettings_Click" Margin="0,12,0,0"/>
+                                <TextBlock x:Name="AdvancedFeedback" Foreground="{DynamicResource ThemeTextSoft}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="Журнал событий" Foreground="{DynamicResource Muted}" Margin="0,18,0,0">
+                            <ListBox x:Name="LogList" Height="180" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" FontSize="11" AutomationProperties.Name="Журнал событий" ScrollViewer.HorizontalScrollBarVisibility="Disabled"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></ListBox.ItemTemplate></ListBox>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+            <Border Grid.Row="2" Background="{DynamicResource ThemePanel}" CornerRadius="23" Margin="22,10,22,15" Padding="5" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1">
+                <UniformGrid Columns="3">
+                    <RadioButton x:Name="HomeTab" GroupName="Navigation" Style="{StaticResource Nav}" IsChecked="True" Tag="home" Checked="Navigation_Checked" AutomationProperties.Name="Главная"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons" FontSize="17" Margin="0,0,6,0"/><TextBlock Text="Главная" FontSize="11" VerticalAlignment="Center"/></StackPanel></RadioButton>
+                    <RadioButton x:Name="CommandsTab" GroupName="Navigation" Style="{StaticResource Nav}" Tag="commands" Checked="Navigation_Checked" AutomationProperties.Name="Команды"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F2;" FontFamily="Segoe Fluent Icons" FontSize="17" Margin="0,0,6,0"/><TextBlock Text="Команды" FontSize="11" VerticalAlignment="Center"/></StackPanel></RadioButton>
+                    <RadioButton x:Name="SettingsTab" GroupName="Navigation" Style="{StaticResource Nav}" Tag="settings" Checked="Navigation_Checked" AutomationProperties.Name="Настройки"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="17" Margin="0,0,6,0"/><TextBlock Text="Настройки" FontSize="11" VerticalAlignment="Center"/></StackPanel></RadioButton>
+                </UniformGrid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

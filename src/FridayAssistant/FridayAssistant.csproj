@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+        <UseWindowsForms>true</UseWindowsForms>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<PlatformTarget>x64</PlatformTarget>
+		<Prefer32Bit>false</Prefer32Bit>
+		<AssemblyName>FridayAssistant</AssemblyName>
+		<RootNamespace>FridayAssistant</RootNamespace>
+        <ApplicationIcon>Assets\Frida.ico</ApplicationIcon>
+        <Version>2.9.0</Version>
+        <Product>Фрида</Product>
+        <Description>Голосовой помощник для Windows</Description>
+        <DefaultItemExcludes>$(DefaultItemExcludes);modelold\**;model_old\**</DefaultItemExcludes>
+	</PropertyGroup>
+
+	<ItemGroup>
+        <Using Remove="System.Windows.Forms" />
+        <Using Remove="System.Drawing" />
+		<PackageReference Include="Vosk" Version="0.3.38" />
+		<PackageReference Include="NAudio" Version="2.2.1" />
+		<PackageReference Include="System.Speech" Version="8.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="model\**\*;voice\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+
+    <ItemGroup><Resource Include="Assets\Frida.ico" /></ItemGroup>
+    <ItemGroup>
+        <Content Include="voice-natural\**\*" Exclude="voice-natural\**\tests\**;voice-natural\**\__pycache__\**;voice-natural\runtime\Lib\site-packages\torch\include\**;voice-natural\runtime\Lib\site-packages\torch\share\**;voice-natural\runtime\Lib\site-packages\pip\**;voice-natural\**\*.pyc;voice-natural\**\*.lib">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </Content>
+    </ItemGroup>
+    <ItemGroup><Resource Include="Assets\Music\*.png" /></ItemGroup>
+    <ItemGroup>
+        <Content Include="media-control\**\*;semantic\**\*" Exclude="**\__pycache__\**;**\*.pyc">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        </Content>
+    </ItemGroup>
+</Project>
