@@ -35,9 +35,10 @@ public partial class MainWindow
             var phrases = _recipes.Keys.Concat(CustomRecipeCatalog.SpokenPhrases(_customCommands)).ToArray();
             string text = await worker.RecognizeAsync(new OnDemandRecognition.Request(wake, audio, false, UsesGroq,
                 _corrections.Keys.ToArray(), _recipes.Keys.ToArray(), phrases, RequireWakeWord: !IsAwaitingCommand));
-            if (!ReferenceEquals(worker, _activeWakeWorker) || _closing || _hold is not null || _decodingHold || _isSpeaking ||
+            if (!ReferenceEquals(worker, _activeWakeWorker) || _closing || _hold is not null || _decodingHold ||
                 !ReferenceEquals(recording, _waveIn) || string.IsNullOrWhiteSpace(text)) return;
-            ProcessRecognizedText(text);
+            if (_isSpeaking) InterruptForWake(text);
+            else ProcessRecognizedText(text);
         }
         catch (Exception ex)
         {

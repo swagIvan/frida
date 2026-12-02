@@ -591,7 +591,7 @@ namespace FridayAssistant
                 hold.Add(e.Buffer, e.BytesRecorded);
                 return;
             }
-            if (_decodingHold || _isSpeaking || DateTime.UtcNow < _discardAudioUntil)
+            if (_decodingHold || DateTime.UtcNow < _discardAudioUntil)
                 return;
             try
             {
@@ -609,14 +609,14 @@ namespace FridayAssistant
                 double rms = Math.Sqrt(sum / Math.Max(1, e.BytesRecorded / 2)) / 32768;
                 lock (_recognitionLock)
                 {
-                    if (!_isListening || !ReferenceEquals(sender, _waveIn) || _isSpeaking) return;
+                    if (!_isListening || !ReferenceEquals(sender, _waveIn)) return;
                     if (_voiceActivity is { } capture)
                         startedWakeCapture = capture.Accept(e.Buffer, e.BytesRecorded, rms, out wakeAudio);
                     else frame = _recognizer?.Accept(e.Buffer, e.BytesRecorded);
                 }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (_closing || !_isListening || _hold is not null || _decodingHold || _isSpeaking || !ReferenceEquals(sender, _waveIn)) return;
+                    if (_closing || !_isListening || _hold is not null || _decodingHold || !ReferenceEquals(sender, _waveIn)) return;
                     double level = Math.Min(1, rms * 7);
                     InputLevel.Value = level;
                     VoiceOrb.Level = level;
@@ -628,6 +628,12 @@ namespace FridayAssistant
                     if (startedWakeCapture) PrepareWakeWorker();
                     if (wakeAudio is not null && sender is WaveInEvent recording) ReceiveWakeAudio(wakeAudio, recording);
                     if (frame is null) return;
+                    if (_isSpeaking)
+                    {
+                        var heard = frame.Candidates?.FirstOrDefault(c => !c.Guided)?.Text ?? frame.Partial;
+                        if (WakePhrase.GetPrefixLength(heard, WakeWord) > 0) InterruptForWake(frame.Candidates == null ? WakeWord : heard);
+                        return;
+                    }
                     if (frame.Partial.Length > 0 && frame.Partial != _lastPartial)
                     {
                         _lastPartial = frame.Partial;
@@ -783,6 +789,8 @@ namespace FridayAssistant
             }
             if (RunRecipe(command) || HandleReminders(command)) return;
             if (command is "режим диктовки" or "включи диктовку" or "открой диктовку") { EnableDictation(); return; }
+            if (command is "ты тут" or "ты здесь") { Speak("Да, да, я на месте."); return; }
+            if (command is "анализ и диагностика проблем" or "диагностика компьютера" or "проверь компьютер") { var report = await QuickDiagnostics.ReadAsync(); if (!_closing && turn == _intentTurn) Speak(report); return; }
             if (await HandleMusicAsync(command)) return;
 
             if (VolumeCommand.TryMatch(command, out int? percent))
@@ -989,7 +997,7 @@ namespace FridayAssistant
             if (UsesGroq)
                 await AskGroqAsync(command, deliberateFollowup);
             else
-                Speak("В локальном режиме я выполняю команды. Для общих вопросов выбери в настройках режим с нейросетью.");
+                Speak("Не поняла. Повтори?");
         }
 
         private static bool ContainsAny(string text, params string[] phrases)
@@ -1246,6 +1254,17 @@ namespace FridayAssistant
             _discardAudioUntil = DateTime.UtcNow.AddMilliseconds(180);
             if (!_closing)
                 UpdateOrb();
+        }
+
+        private void InterruptForWake(string heard)
+        {
+            if (WakePhrase.GetPrefixLength(heard, WakeWord) == 0) return;
+            _voiceRequest?.Cancel();
+            _speechPrompt = null;
+            _speech?.SpeakAsyncCancelAll();
+            EndSpeech();
+            _discardAudioUntil = DateTime.MinValue;
+            ProcessRecognizedText(heard);
         }
 
         private void ResetSpeechInput()

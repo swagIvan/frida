@@ -12,7 +12,7 @@
 		<AssemblyName>FridayAssistant</AssemblyName>
 		<RootNamespace>FridayAssistant</RootNamespace>
         <ApplicationIcon>Assets\Frida.ico</ApplicationIcon>
-        <Version>2.9.0</Version>
+        <Version>2.10.0</Version>
         <Product>Фрида</Product>
         <Description>Голосовой помощник для Windows</Description>
         <DefaultItemExcludes>$(DefaultItemExcludes);modelold\**;model_old\**</DefaultItemExcludes>

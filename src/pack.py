@@ -40,7 +40,7 @@ payload["voice-natural/worker.py"] = app / "voice-natural/worker.py"
 for path in sorted(licenses.glob("*.txt")):
     payload[f"Licenses/{path.name}"] = path
 
-guide = """Фрида 2.9.0 Portable · Windows x64
+guide = """Фрида 2.10.0 Portable · Windows x64
 
 Запусти FridayAssistant.exe из этой папки. Рядом с ним должны оставаться папки model, voice, voice-natural и папки semantic, media-control и файл portable.mode.
 

@@ -25,7 +25,7 @@ internal static class Program
 
 internal sealed class SetupForm : Form
 {
-    private const string FolderName = "Frida Portable 2.9.0";
+    private const string FolderName = "Frida Portable 2.10.0";
     private readonly TextBox _directory = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(34, 42, 55), ForeColor = Color.White };
     private readonly Label _status = new() { AutoSize = true, ForeColor = Color.FromArgb(180, 197, 219) };
     private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Visible = false };

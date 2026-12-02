@@ -10,7 +10,7 @@ internal static class DesktopCommands
         @"^(?:пожалуйста\s+)?(?:открой|открыть|открои|откройте|запусти|запустить)\s+(.+?)(?:\s+пожалуйста)?$",
         RegexOptions.CultureInvariant);
 
-    internal const string VpnTarget = "FLClashX";
+    internal const string VpnTarget = "VPN";
 
     internal static readonly string[] VpnSpokenNames =
     [
@@ -66,7 +66,7 @@ internal static class DesktopCommands
         string shortcuts = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         string commonShortcuts = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms);
 
-        return name switch
+        string? preferred = name switch
         {
             "Discord" => Existing(Path.Combine(shortcuts, "Discord Inc", "Discord.lnk"),
                                   Path.Combine(shortcuts, "Discord.lnk")) ?? FindDiscordExecutable(local),
@@ -85,6 +85,30 @@ internal static class DesktopCommands
             "Параметры Windows" => "ms-settings:",
             _ => null
         };
+        return preferred ?? FindInstalledShortcut(name);
+    }
+
+    private static string? FindInstalledShortcut(string name)
+    {
+        string[] labels = name switch
+        {
+            VpnTarget => ["flclashx","flclash","amneziavpn","protonvpn","wireguard","outline","hiddify","happ","v2rayn","nekoray","openvpn connect","nordvpn","surfshark","clash verge"],
+            "Telegram Desktop" => ["telegram", "telegram desktop"],
+            _ => [name]
+        };
+        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 5 };
+        foreach (var folder in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms, Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory })
+        {
+            string root = Environment.GetFolderPath(folder);
+            if (!Directory.Exists(root)) continue;
+            try
+            {
+                foreach (string link in Directory.EnumerateFiles(root, "*.lnk", options))
+                    if (labels.Contains(Path.GetFileNameWithoutExtension(link), StringComparer.OrdinalIgnoreCase)) return link;
+            }
+            catch (IOException) { }
+        }
+        return null;
     }
 
     private static string? Existing(params string?[] paths) => paths.FirstOrDefault(File.Exists);
